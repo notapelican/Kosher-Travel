@@ -152,8 +152,8 @@ While the site has few reports of its own, the lists also carry reviews publishe
 forums, summarized in our own words with at most one short exact quote. They are kept in
 `data/offsite.json`, not in the reviews table. On the home page they look like any other report,
 signed with the site they came from, and always come after our own whatever the sort. Opening one
-(`review.html?web=<id>`) says it is from around the web and links to the original. They have no
-score and never count in an average; the airlines page counts them as "+ N from other sites".
+(`review.html?web=<id>`) credits and links to the original in its byline. They have no
+score and never count in an average; the airlines page includes them in an airline's number of reports.
 
 **To turn them all on or off**, use the switch at the top of the Admin page. It is saved in
 `site_settings` under `offsite` and applies on each visitor's next page load.

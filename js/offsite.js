@@ -2,9 +2,10 @@
 //
 // They fill the site while it has few reports of its own. In lists they look
 // like any other report, signed with where they came from, and always come
-// after the site's own. Opening one (review.html?web=<id>) says it is from
-// around the web and links to the original. They never touch the reviews
-// table and carry no score, so no average on the site is based on them.
+// after the site's own. Opening one (review.html?web=<id>) names the source and
+// links to it in the byline; keep that line, it is the credit to whoever wrote
+// the original. They never touch the reviews table and carry no score, so no
+// average on the site is based on them.
 //
 // An admin turns them all on or off from the Admin page; the choice is in
 // site_settings under "offsite".
@@ -82,6 +83,7 @@ export function offsiteCard(r, { full = false } = {}) {
     r.cabin ? `<span class="tag">${esc(r.cabin)}</span>` : ""
   ].join("");
   const { site, author, url } = r.source;
+  const named = author && author !== site && !["Reader comment", "Contributor"].includes(author);
   const date = r.date ? esc(sourceDate(r.date)) : "";
   return `
     <article class="review offsite${full ? " full" : ""}"${full ? "" : ` data-href="${href}"`}>
@@ -98,13 +100,8 @@ export function offsiteCard(r, { full = false } = {}) {
         ${r.quote ? `<blockquote>“${esc(r.quote)}”</blockquote>` : ""}
       </div>
       ${full ? "" : `<a class="review-more" href="${href}">More</a>`}
-      <div class="byline">${full && author ? `<b>${esc(author)}</b> on ` : ""}<b>${esc(site)}</b>${
-        date ? ` · ${full ? (r.date_kind === "flown" ? "flown " : "posted ") : ""}${date}` : ""}</div>
-      ${full ? `<div class="offsite-source">
-        <b>From around the web</b>
-        <p>This review was published on ${esc(site)}, not posted on Kosher Travel. We summarized it, and it
-          does not count toward any score here. The meal may have changed since.</p>
-        <a href="${esc(url)}" target="_blank" rel="noopener nofollow">Read the original on ${esc(site)} ↗</a>
-      </div>` : ""}
+      <div class="byline">${full
+        ? `Summarized from ${named ? `<b>${esc(author)}</b>, ` : ""}<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(site)}</a>`
+        : `<b>${esc(site)}</b>`}${date ? ` · ${date}` : ""}</div>
     </article>`;
 }

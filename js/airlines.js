@@ -17,12 +17,12 @@ let airlines = [];
 renderHeader("airlines.html");
 
 $("#airline-head").innerHTML =
-  `<th>Airline</th><th>Ratings</th>` +
+  `<th>Airline</th><th>Reports</th>` +
   COLUMNS.map((c) => `<th title="${esc(c.label)}">${esc(c.short)}</th>`).join("");
 
 $("#sort-by").innerHTML = COLUMNS
   .map((c) => `<option value="${c.key}">${esc(c.label)} score</option>`)
-  .join("") + `<option value="count">Number of ratings</option><option value="name">Name</option>`;
+  .join("") + `<option value="count">Number of reports</option><option value="name">Name</option>`;
 
 if (!isConfigured) {
   renderSetupWarning();
@@ -61,8 +61,9 @@ async function load() {
   }
 
   airlines = [...new Set([...byKey.values(), ...byName.values()])].map((entry) => ({
-    iata: entry.iata, name: entry.name, logo: entry.logo, count: entry.count,
-    offsite: offsite.filter((r) => (r.airline_iata ? r.airline_iata === entry.iata : r.airline === entry.name)).length,
+    iata: entry.iata, name: entry.name, logo: entry.logo,
+    // reports from other sites have no scores, so each average says how many it is from
+    count: entry.count + offsite.filter((r) => (r.airline_iata ? r.airline_iata === entry.iata : r.airline === entry.name)).length,
     averages: Object.fromEntries(COLUMNS.map(({ key }) => [
       key,
       entry.counts[key] ? { avg: entry.totals[key] / entry.counts[key], n: entry.counts[key] } : null
@@ -84,15 +85,14 @@ function draw() {
       // Airlines with no score for the chosen column sink to the bottom, alphabetically.
       const av = a.averages[sortKey]?.avg ?? -1;
       const bv = b.averages[sortKey]?.avg ?? -1;
-      return bv - av || b.count - a.count || b.offsite - a.offsite || a.name.localeCompare(b.name);
+      return bv - av || b.count - a.count || a.name.localeCompare(b.name);
     });
 
   body.innerHTML = rows.length
     ? rows.map((a) => `<tr class="${a.count ? "" : "unrated"}">
         <td data-label="" class="airline-cell">
           <a href="index.html?airline=${encodeURIComponent(a.name)}">${airlineLogo(a.iata, a.name, a.logo)}<span>${esc(a.name)}${a.iata ? `<small>${esc(a.iata)}</small>` : ""}</span></a></td>
-        <td data-label="Ratings">${a.count || `<span class="no-data">No ratings yet</span>`}${a.offsite
-          ? ` <small class="offsite-count">+ ${a.offsite} from other sites</small>` : ""}</td>
+        <td data-label="Reports">${a.count || `<span class="no-data">No reports yet</span>`}</td>
         ${COLUMNS.map(({ key, short }) => {
           const score = a.averages[key];
           return `<td class="score-cell" data-label="${esc(short)}">${score
@@ -100,7 +100,7 @@ function draw() {
             : `<span class="no-data">—</span>`}</td>`;
         }).join("")}
       </tr>`).join("")
-    : `<tr><td colspan="${COLUMNS.length + 2}" class="empty">No airlines with that many ratings yet.</td></tr>`;
+    : `<tr><td colspan="${COLUMNS.length + 2}" class="empty">No airlines with that many reports yet.</td></tr>`;
 }
 
 $("#airline-controls").addEventListener("input", draw);

@@ -341,13 +341,9 @@ table.airlines .airline-cell a { display: inline-flex; align-items: center; gap:
 table.airlines .airline-cell small { display: block; font: 500 11px var(--font-mono); color: var(--muted); letter-spacing: .06em; }
 table.airlines tr.unrated td { color: var(--muted); }
 
-/* Reviews from other sites: a regular card without a score; its own page says where it is from. */
+/* Reviews from other sites: a regular card without a score. */
 .review.offsite blockquote { margin: var(--sp-3) 0 0; padding-left: var(--sp-3); border-left: 3px solid var(--border-strong);
   color: var(--ink-2); font-style: italic; }
-.offsite-source { margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border-strong); border-radius: 10px; font-size: 14px; }
-.offsite-source p { margin: 4px 0 8px; color: var(--ink-2); }
-.offsite-source a { font-weight: 600; }
 .setting-switch { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-3) var(--sp-4); cursor: pointer; }
 .setting-switch input { flex: none; width: 22px; height: 22px; margin: 0; }
 .setting-switch .hint { display: block; font-weight: 400; }
-.offsite-count { display: block; color: var(--muted); }
