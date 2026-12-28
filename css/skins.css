@@ -340,3 +340,17 @@ html:not([data-skin="cabin"]) .tray-table { display: contents; }
 table.airlines .airline-cell a { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; }
 table.airlines .airline-cell small { display: block; font: 500 11px var(--font-mono); color: var(--muted); letter-spacing: .06em; }
 table.airlines tr.unrated td { color: var(--muted); }
+
+/* Reviews from other sites: dashed and score-free, so they never read as the site's own. */
+#offsite-block { margin-top: var(--sp-6, 32px); }
+.offsite-note { max-width: 70ch; margin: 0 0 var(--sp-3); }
+.review.offsite { border: 1px dashed var(--border-strong); box-shadow: none; }
+.review.offsite::before { display: none; }
+html[data-reports="strip"] .reviews .review.offsite, html[data-reports="list"] .reviews .review.offsite { border: 0; }
+.offsite-flag { flex: none; align-self: start; width: max-content; margin-top: 6px; padding: 3px 9px; border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill); color: var(--muted); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.review.offsite blockquote { margin: var(--sp-3) 0 0; padding-left: var(--sp-3); border-left: 3px solid var(--border-strong);
+  color: var(--ink-2); font-style: italic; }
+.offsite-link { display: inline-block; margin-top: var(--sp-2); font-size: 13.5px; font-weight: 600; }
+.offsite-count { display: block; color: var(--muted); }
+@media (min-width: 640px) { html[data-reports="list"] .reviews .review.offsite { display: block; } }   /* no photo column */

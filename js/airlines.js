@@ -2,6 +2,7 @@ import {
   supabase, isConfigured, renderHeader, renderSetupWarning, notify, stars, esc, airlineLogo, loadAirlines, $
 } from "./app.js";
 import { EXPERIENCE_SCORES } from "./options.js";
+import { loadOffsite } from "./offsite.js";
 
 // The meal score plus the two optional experience scores, in table order.
 const COLUMNS = [
@@ -31,11 +32,12 @@ if (!isConfigured) {
 }
 
 async function load() {
-  const [known, { data, error }] = await Promise.all([
+  const [known, { data, error }, offsite] = await Promise.all([
     loadAirlines(),
     supabase.from("reviews_public")
       .select(`airline, airline_iata, rating, ${EXPERIENCE_SCORES.map((s) => s.key).join(", ")}`)
-      .limit(5000)
+      .limit(5000),
+    loadOffsite()
   ]);
   if (error) return notify(msg, `Could not load airlines: ${error.message}`, "error");
 
@@ -60,6 +62,7 @@ async function load() {
 
   airlines = [...new Set([...byKey.values(), ...byName.values()])].map((entry) => ({
     iata: entry.iata, name: entry.name, logo: entry.logo, count: entry.count,
+    offsite: offsite.filter((r) => (r.airline_iata ? r.airline_iata === entry.iata : r.airline === entry.name)).length,
     averages: Object.fromEntries(COLUMNS.map(({ key }) => [
       key,
       entry.counts[key] ? { avg: entry.totals[key] / entry.counts[key], n: entry.counts[key] } : null
@@ -81,14 +84,15 @@ function draw() {
       // Airlines with no score for the chosen column sink to the bottom, alphabetically.
       const av = a.averages[sortKey]?.avg ?? -1;
       const bv = b.averages[sortKey]?.avg ?? -1;
-      return bv - av || b.count - a.count || a.name.localeCompare(b.name);
+      return bv - av || b.count - a.count || b.offsite - a.offsite || a.name.localeCompare(b.name);
     });
 
   body.innerHTML = rows.length
     ? rows.map((a) => `<tr class="${a.count ? "" : "unrated"}">
         <td data-label="" class="airline-cell">
           <a href="index.html?airline=${encodeURIComponent(a.name)}">${airlineLogo(a.iata, a.name, a.logo)}<span>${esc(a.name)}${a.iata ? `<small>${esc(a.iata)}</small>` : ""}</span></a></td>
-        <td data-label="Ratings">${a.count || `<span class="no-data">No reports yet</span>`}</td>
+        <td data-label="Ratings">${a.count || `<span class="no-data">No reports yet</span>`}${a.offsite
+          ? ` <small class="offsite-count">+ ${a.offsite} from other sites</small>` : ""}</td>
         ${COLUMNS.map(({ key, short }) => {
           const score = a.averages[key];
           return `<td class="score-cell" data-label="${esc(short)}">${score
