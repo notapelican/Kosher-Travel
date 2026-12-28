@@ -1,7 +1,7 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning,
   openAuthDialog, reviewCard, enableReviewLinks, clampReviews, notify, emptyState, PHOTO_BUCKET, reportPhotoPaths, $
-} from "./app.js?v=2026-12-27";
+} from "./app.js?v=2026-12-27b";
 
 const list = $("#reviews");
 const msg = $("#list-msg");
