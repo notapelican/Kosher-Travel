@@ -2,9 +2,9 @@ import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, fillSelect, emptyState, airlineLogo, loadAirlines, lookupFlight, parseFlightNumber,
   currentDesign, photoUrl, reviewHref, formatDate, timeAgo, stars, esc, LOGO, $, $$
-} from "./app.js";
-import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js";
-import { airportPicker } from "./airports.js";
+} from "./app.js?v=2026-12-27";
+import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-27";
+import { airportPicker } from "./airports.js?v=2026-12-27";
 
 const PAGE_SIZE = 18;
 

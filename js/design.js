@@ -38,7 +38,13 @@ export const PRESETS = {
   }
 };
 
-export const DEFAULT_DESIGN = { preset: "current", ...PRESETS.current };
+/**
+ * What a first-time visitor sees until the live setting arrives. Keep it, and
+ * the data- attributes on <html> in each page, on the design that is live, or
+ * new visitors see a flash of the wrong one.
+ */
+const DEFAULT_PRESET = "window";
+export const DEFAULT_DESIGN = { preset: DEFAULT_PRESET, ...PRESETS[DEFAULT_PRESET] };
 
 /** Google Fonts each skin needs. The current skin uses system fonts. */
 export const SKIN_FONTS = {
@@ -52,10 +58,10 @@ const STORAGE_KEY = "kt-design";
 /** Accepts a stored value of any vintage and returns a complete design. */
 export function normalizeDesign(value) {
   const preset = PRESETS[value?.preset] ? value.preset : null;
-  const base = preset ? PRESETS[preset] : PRESETS.current;
+  const base = PRESETS[preset || DEFAULT_PRESET];
   const pick = (key, allowed) => (allowed.includes(value?.[key]) ? value[key] : base[key]);
   return {
-    preset: preset || "current",
+    preset: preset || DEFAULT_PRESET,
     skin: pick("skin", ["current", "board", "night", "cabin"]),
     reports: pick("reports", ["cards", "grid", "strip", "list"]),
     airlines: pick("airlines", ["table", "tiles", "bars"])

@@ -1,7 +1,7 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, notify, stars, esc, airlineLogo, loadAirlines, $
-} from "./app.js";
-import { EXPERIENCE_SCORES } from "./options.js";
+} from "./app.js?v=2026-12-27";
+import { EXPERIENCE_SCORES } from "./options.js?v=2026-12-27";
 
 // The meal score plus the two optional experience scores, in table order.
 const COLUMNS = [

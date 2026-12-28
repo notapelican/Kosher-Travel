@@ -3,7 +3,7 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enablePhotoLightbox,
   notify, emptyState, currentProfile, $, esc
-} from "./app.js";
+} from "./app.js?v=2026-12-27";
 
 const box = $("#report");
 const more = $("#report-more");
