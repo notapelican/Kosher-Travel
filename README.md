@@ -259,6 +259,13 @@ tile, beside a `theme-color` for mobile browser chrome.
 
 The earlier marks and the review behind them are under `design-review/logos/`.
 
+## Window photos
+
+The day and night views in the home page window are real photographs, cropped to fit:
+
+- `img/window-day.jpg`: Georg Kevin Paquet, CC0, https://wordpress.org/photos/photo/53767ef92a/
+- `img/window-night.jpg`: Unsplash License, https://unsplash.com/photos/AaceTp_LRAM
+
 ## Layout
 
 The CSS is mobile-first: everything before the first `min-width` query *is* the phone layout,
