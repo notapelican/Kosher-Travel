@@ -5,12 +5,12 @@
 // link to the original, and carry no score, so no average on the site is
 // based on them. To retire them, empty the "reviews" list in the JSON file:
 // every place that shows them then disappears.
-import { esc, airlineLogo, formatDate, parseFlightNumber } from "./app.js";
+import { esc, airlineLogo, formatDate, parseFlightNumber } from "./app.js?v=2026-12-28";
 
 let cache;
 /** Every off-site review, newest first; an empty list if the file does not load. */
 export function loadOffsite() {
-  return (cache ??= fetch("data/offsite.json")
+  return (cache ??= fetch("data/offsite.json", { cache: "no-cache" })
     .then((res) => (res.ok ? res.json() : { reviews: [] }))
     .then(({ reviews }) => (reviews || [])
       .filter((r) => /^https:\/\//.test(r.source?.url || ""))      // no source link, no card

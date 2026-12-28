@@ -1,7 +1,7 @@
-import { createClient } from "./vendor/supabase.js";
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_NAME, GOOGLE_CLIENT_ID } from "./config.js";
-import { EXPERIENCE_SCORES, DIETS, dietIcon } from "./options.js";
-import { applyDesign, cachedDesign, currentDesign, PRESETS } from "./design.js";
+import { createClient } from "./vendor/supabase.js?v=2026-12-28";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_NAME, GOOGLE_CLIENT_ID } from "./config.js?v=2026-12-28";
+import { EXPERIENCE_SCORES, DIETS, dietIcon } from "./options.js?v=2026-12-28";
+import { applyDesign, cachedDesign, currentDesign, PRESETS } from "./design.js?v=2026-12-28";
 export { applyDesign, currentDesign, PRESETS };
 
 export const isConfigured =

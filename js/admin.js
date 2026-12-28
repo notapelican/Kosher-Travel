@@ -1,7 +1,7 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, formatDate, esc, PHOTO_BUCKET, PRESETS, currentDesign, designReady, saveDesign, reportPhotoPaths, $
-} from "./app.js";
+} from "./app.js?v=2026-12-28";
 
 const msg = $("#admin-msg");
 const list = $("#reviews");

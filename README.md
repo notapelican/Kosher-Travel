@@ -277,6 +277,13 @@ tile, beside a `theme-color` for mobile browser chrome.
 
 The earlier marks and the review behind them are under `design-review/logos/`.
 
+## Window photos
+
+The day and night views in the home page window are real photographs, cropped to fit:
+
+- `img/window-day.jpg`: Georg Kevin Paquet, CC0, https://wordpress.org/photos/photo/53767ef92a/
+- `img/window-night.jpg`: Unsplash License, https://unsplash.com/photos/AaceTp_LRAM
+
 ## Layout
 
 The CSS is mobile-first: everything before the first `min-width` query *is* the phone layout,
@@ -301,6 +308,13 @@ gives way to inline nav), 1040px (desktop). Notable phone behavior:
 The row-level security policies are the whole defense, so they have tests that run against a
 throwaway local Postgres — no Supabase account needed. See
 [`supabase/tests/README.md`](supabase/tests/README.md).
+
+## Publishing changes to CSS or JS
+
+GitHub Pages lets browsers reuse files for ten minutes, so a visitor can get a new page with old
+scripts. Every local stylesheet and script URL carries the same `?v=` date. When you change a
+file in `css/` or `js/`, replace that value everywhere in the `.html` and `js/` files. It must
+match everywhere: two versions of one module would load as two separate modules.
 
 ## Running locally
 
