@@ -148,19 +148,24 @@ review cards and the airline table all follow.
 
 ## Reviews from other sites
 
-While the site has few reports of its own, the home page also shows a **From around the web**
-section: reviews published on blogs and forums, summarized in our own words with at most one
-short exact quote, and linked to the original. They are kept in `data/offsite.json`, not in the
-database, and are deliberately second-class: always labelled "Off-site review", never given a
-score, and never counted in an average. The airlines page shows them only as "+ N from other sites".
+While the site has few reports of its own, the lists also carry reviews published on blogs and
+forums, summarized in our own words with at most one short exact quote. They are kept in
+`data/offsite.json`, not in the reviews table. On the home page they look like any other report,
+signed with the site they came from, and always come after our own whatever the sort. Opening one
+(`review.html?web=<id>`) says it is from around the web and links to the original. They have no
+score and never count in an average; the airlines page counts them as "+ N from other sites".
 
-To add one, copy an entry in that file. `airline`, `airline_iata`, `summary` and `source`
+**To turn them all on or off**, use the switch at the top of the Admin page. It is saved in
+`site_settings` under `offsite` and applies on each visitor's next page load.
+
+To add one, copy an entry in that file and give it the next unused `id` (it is the
+review's address, so never change or reuse one). `airline`, `airline_iata`, `summary` and `source`
 (`site`, `author`, `url`) are required and an entry without an `https` source link is not shown;
 leave out anything the source does not say. Airports are "City (IATA)" as in `data/airports.json`,
 `cabin` and `hechsher` use the wording in `js/options.js`, and `date` ("2024", "2024-03" or
 "2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. Do not copy photos or whole
 reviews: those belong to whoever wrote them. If an author asks for theirs to come down, delete
-its line. To retire the section, empty the `reviews` list.
+its line.
 
 ## Bylines and anonymity
 

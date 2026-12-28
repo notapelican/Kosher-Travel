@@ -1,20 +1,24 @@
-// One report on its own page: review.html?id=123. Every card on the site
-// links here.
+// One report on its own page: review.html?id=123, or review.html?web=12 for a
+// review from another site. Every card on the site links here.
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enablePhotoLightbox,
   notify, emptyState, currentProfile, $, esc
 } from "./app.js?v=2026-12-28";
+import { loadOffsite, offsiteCard } from "./offsite.js?v=2026-12-28";
 
 const box = $("#report");
 const more = $("#report-more");
 const msg = $("#report-msg");
-const id = Number(new URLSearchParams(location.search).get("id"));
+const params = new URLSearchParams(location.search);
+const id = Number(params.get("id"));
+const web = params.get("web");
 
 renderHeader("");
 enablePhotoLightbox(box);
 wireBackLink();
 
 if (!isConfigured) renderSetupWarning();
+else if (web) loadWeb();
 else if (!Number.isInteger(id) || id <= 0) notFound();
 else load();
 
@@ -49,8 +53,19 @@ async function load() {
   }
   if (!report) return notFound();
 
+  show(report, reviewCard(report, { full: true, bylineNote: note }));
+}
+
+async function loadWeb() {
+  box.innerHTML = `<p class="hint">Loading…</p>`;
+  const review = (await loadOffsite()).find((r) => String(r.id) === web);
+  if (!review) return notFound();
+  show({ ...review, origin_city: review.origin, destination_city: review.destination }, offsiteCard(review, { full: true }));
+}
+
+function show(report, card) {
   document.title = `${[report.airline, report.flight_number].filter(Boolean).join(" ")} — Kosher Travel`;
-  box.innerHTML = reviewCard(report, { full: true, bylineNote: note });
+  box.innerHTML = card;
 
   const links = [];
   if (report.flight_number) links.push([`index.html?flight=${encodeURIComponent(report.flight_number)}`, `More on ${report.flight_number}`]);

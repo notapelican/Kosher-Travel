@@ -91,7 +91,7 @@ function draw() {
     ? rows.map((a) => `<tr class="${a.count ? "" : "unrated"}">
         <td data-label="" class="airline-cell">
           <a href="index.html?airline=${encodeURIComponent(a.name)}">${airlineLogo(a.iata, a.name, a.logo)}<span>${esc(a.name)}${a.iata ? `<small>${esc(a.iata)}</small>` : ""}</span></a></td>
-        <td data-label="Ratings">${a.count || `<span class="no-data">No reports yet</span>`}${a.offsite
+        <td data-label="Ratings">${a.count || `<span class="no-data">No ratings yet</span>`}${a.offsite
           ? ` <small class="offsite-count">+ ${a.offsite} from other sites</small>` : ""}</td>
         ${COLUMNS.map(({ key, short }) => {
           const score = a.averages[key];
