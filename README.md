@@ -249,17 +249,15 @@ form falls back to accepting any flight number.
 
 ## Logo
 
-The mark is a K whose stem is a fork, three tines at the top, and whose upper arm is a plane
-climbing out of the letter: body, wings and nose, with no tail, so the plane is the K's arm
-rather than an icon placed beside it. The site is kosher meals in the air, and the mark says
-both halves. It is defined once as `LOGO` in [`js/app.js`](js/app.js) and reused for the
-header badge and the empty states, as plain inline SVG in `currentColor`, so it inherits
-whatever colour it sits on and needs no image file. The favicon is the same mark on the brand
-tile as a `data:` URI in each page's `<head>`, beside a `theme-color` for mobile browser chrome.
+The mark is an airliner's tail fin with a fork as its livery: kosher meals in the air. It is
+defined in [`js/app.js`](js/app.js) as `LOGO` (the mark alone, for empty states) and `WORDMARK`
+(the mark with the name, for the header), both plain inline SVG in `currentColor`. The name is
+outlined Overpass ExtraBold, so no web font is needed. In the header it uses `--brand`, a teal
+that stays the same in every skin, with a lighter tint in dark mode. The favicon
+(`img/favicon.svg`) and home screen icon (`img/apple-touch-icon.png`) put the mark on a teal
+tile, beside a `theme-color` for mobile browser chrome.
 
-The earlier mark, a plane seen from above with fork-and-knife wings, read as a cross at
-favicon size: straight wings at mid-height make a plus sign. The design review that led to the
-current mark, with the alternatives and a slider tuner for it, is under `design-review/logos/`.
+The earlier marks and the review behind them are under `design-review/logos/`.
 
 ## Layout
 
