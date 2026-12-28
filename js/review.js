@@ -3,8 +3,8 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enablePhotoLightbox,
   notify, emptyState, currentProfile, $, esc
-} from "./app.js?v=2026-12-28";
-import { loadOffsite, offsiteCard } from "./offsite.js?v=2026-12-28";
+} from "./app.js?v=2026-12-28b";
+import { loadOffsite, offsiteCard } from "./offsite.js?v=2026-12-28b";
 
 const box = $("#report");
 const more = $("#report-more");

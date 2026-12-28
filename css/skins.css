@@ -153,6 +153,9 @@ h2.sec small { font-weight: 500; color: var(--muted); margin-left: 8px; }
 /* -------------------------------------------------------- report layouts */
 .review .review-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .review .review-head h3 { margin: 0; }
+.review .tag { max-width: 100%; white-space: normal; }   /* long hechsher names wrap inside the card */
+html[data-reports="strip"] .reviews .score-badge { justify-items: start; }
+html[data-reports="strip"] .reviews .review-top { flex-wrap: wrap; gap: 4px var(--sp-3); }   /* narrow cards: stars drop under the title */
 .review .operated { font-size: 12px; color: var(--muted); }
 .review .photos { order: 0; }
 
@@ -341,7 +344,7 @@ table.airlines .airline-cell a { display: inline-flex; align-items: center; gap:
 table.airlines .airline-cell small { display: block; font: 500 11px var(--font-mono); color: var(--muted); letter-spacing: .06em; }
 table.airlines tr.unrated td { color: var(--muted); }
 
-/* Reviews from other sites: a regular card without a score. */
+/* Reviews from other sites: a regular card. */
 .review.offsite blockquote { margin: var(--sp-3) 0 0; padding-left: var(--sp-3); border-left: 3px solid var(--border-strong);
   color: var(--ink-2); font-style: italic; }
 .setting-switch { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-3) var(--sp-4); cursor: pointer; }

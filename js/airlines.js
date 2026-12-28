@@ -1,8 +1,8 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, notify, stars, esc, airlineLogo, loadAirlines, $
-} from "./app.js?v=2026-12-28";
-import { EXPERIENCE_SCORES } from "./options.js?v=2026-12-28";
-import { loadOffsite } from "./offsite.js?v=2026-12-28";
+} from "./app.js?v=2026-12-28b";
+import { EXPERIENCE_SCORES } from "./options.js?v=2026-12-28b";
+import { loadOffsite } from "./offsite.js?v=2026-12-28b";
 
 // The meal score plus the two optional experience scores, in table order.
 const COLUMNS = [
@@ -62,7 +62,7 @@ async function load() {
 
   airlines = [...new Set([...byKey.values(), ...byName.values()])].map((entry) => ({
     iata: entry.iata, name: entry.name, logo: entry.logo,
-    // reports from other sites have no scores, so each average says how many it is from
+    // reports from other sites are counted here but not in the averages, which say how many they are from
     count: entry.count + offsite.filter((r) => (r.airline_iata ? r.airline_iata === entry.iata : r.airline === entry.name)).length,
     averages: Object.fromEntries(COLUMNS.map(({ key }) => [
       key,
