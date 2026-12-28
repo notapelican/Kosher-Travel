@@ -284,6 +284,13 @@ The row-level security policies are the whole defense, so they have tests that r
 throwaway local Postgres — no Supabase account needed. See
 [`supabase/tests/README.md`](supabase/tests/README.md).
 
+## Publishing changes to CSS or JS
+
+GitHub Pages lets browsers reuse files for ten minutes, so a visitor can get a new page with old
+scripts. Every local stylesheet and script URL carries the same `?v=` date. When you change a
+file in `css/` or `js/`, replace that value everywhere in the `.html` and `js/` files. It must
+match everywhere: two versions of one module would load as two separate modules.
+
 ## Running locally
 
 Because the pages use ES modules, open them through a server rather than `file://`:

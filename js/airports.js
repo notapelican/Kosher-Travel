@@ -7,7 +7,7 @@
 // will not submit. A loose field (the search strip) suggests airports but
 // still lets you search any text.
 
-import { esc } from "./app.js";
+import { esc } from "./app.js?v=2026-12-27";
 
 let loading = null;
 let loadFailed = false;       // the list could not be fetched: fields fall back to plain text
