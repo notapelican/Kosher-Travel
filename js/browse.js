@@ -2,9 +2,10 @@ import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, fillSelect, emptyState, airlineLogo, loadAirlines, lookupFlight, parseFlightNumber,
   currentDesign, photoUrl, reviewHref, formatDate, timeAgo, stars, esc, LOGO, $, $$
-} from "./app.js?v=2026-12-27b";
-import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-27b";
-import { airportPicker } from "./airports.js?v=2026-12-27b";
+} from "./app.js?v=2026-12-28";
+import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-28";
+import { airportPicker } from "./airports.js?v=2026-12-28";
+import { loadOffsite, filterOffsite, offsiteCard } from "./offsite.js?v=2026-12-28";
 
 const PAGE_SIZE = 18;
 
@@ -16,11 +17,14 @@ const countEl = $("#result-count");
 const missEl = $("#miss");
 
 let page = 0;
-let loading = false;
+let loadId = 0;            // each reload() starts a new one, so an older, slower answer is dropped
 let sort = "new";
 let total = 0;
 let routeRows = [];      // reviews for the route block, aggregated per airline on render
 let firstPage = [];      // the latest page, for the night skin's featured panel
+let webRows = [];        // reviews from other sites matching the filters, shown after our own
+let webShown = 0;
+let ownDone = false;     // every matching report of our own is on the page
 
 renderHeader("index.html");
 enableReviewLinks(list);
@@ -135,17 +139,18 @@ function buildQuery(f, from, to) {
 /* ------------------------------------------------------------- facets, hero */
 
 async function loadFacets() {
-  const [{ data }, airlines] = await Promise.all([
+  const [{ data }, airlines, offsite] = await Promise.all([
     supabase.from("reviews_public")
       .select("rating, airline, hechshers, origin_city, destination_city, origin_iata, destination_iata, created_at")
       .order("created_at", { ascending: false }).limit(5000),
-    loadAirlines()
+    loadAirlines(),
+    loadOffsite()
   ]);
   const rows = data || [];
   const inReviews = new Set(rows.map((r) => (r.airline || "").trim()).filter(Boolean));
-  const names = [...new Set([...airlines.map((a) => a.name), ...inReviews])].sort((a, b) => a.localeCompare(b));
+  const names = [...new Set([...airlines.map((a) => a.name), ...inReviews, ...offsite.map((r) => r.airline)])].sort((a, b) => a.localeCompare(b));
   fillSelect($("#f-airline"), names, "Any airline");
-  const hechsherim = [...new Set(rows.flatMap((r) => r.hechshers || []).map((h) => h.trim()).filter(Boolean))].sort();
+  const hechsherim = [...new Set([...rows.flatMap((r) => r.hechshers || []), ...offsite.map((r) => r.hechsher || "")].map((h) => h.trim()).filter(Boolean))].sort();
   fillSelect($("#f-hechsher"), hechsherim, "Any hechsher");
   for (const sel of [$("#f-airline"), $("#f-hechsher")]) {
     if (sel.dataset.pending && [...sel.options].some((o) => o.value === sel.dataset.pending)) sel.value = sel.dataset.pending;
@@ -153,11 +158,17 @@ async function loadFacets() {
   }
 
   if (rows.length) {
-    const routes = new Set(rows.map((r) => `${r.origin_iata || r.origin_city}→${r.destination_iata || r.destination_city}`));
+    const reports = rows.length + offsite.length;
+    const code = (place) => place.match(/\(([A-Z]{3})\)\s*$/)?.[1] || place;
+    const routes = new Set([
+      ...rows.map((r) => `${r.origin_iata || r.origin_city}→${r.destination_iata || r.destination_city}`),
+      ...offsite.filter((r) => r.origin && r.destination).map((r) => `${code(r.origin)}→${code(r.destination)}`)
+    ]);
+    const flown = new Set([...inReviews, ...offsite.map((r) => r.airline)]);
     $("#hero-tick").innerHTML =
-      `<span><b>${rows.length}</b> report${rows.length === 1 ? "" : "s"}</span>` +
+      `<span><b>${reports}</b> report${reports === 1 ? "" : "s"}</span>` +
       `<span><b>${routes.size}</b> route${routes.size === 1 ? "" : "s"}</span>` +
-      `<span><b>${inReviews.size}</b> airline${inReviews.size === 1 ? "" : "s"}</span>` +
+      `<span><b>${flown.size}</b> airline${flown.size === 1 ? "" : "s"}</span>` +
       `<span>updated <b>${esc(timeAgo(rows[0].created_at))}</b></span>`;
     $("#hero-tick").hidden = false;
   }
@@ -281,11 +292,15 @@ function routeBars(airlines) {
 /* ----------------------------------------------------------------- results */
 
 async function reload() {
+  const id = ++loadId;
   page = 0;
+  webShown = 0;
+  ownDone = false;
   list.innerHTML = "";
   missEl.hidden = true;
   const f = filters();
   await Promise.all([loadPage(f), loadRouteBlock(f)]);
+  if (id !== loadId) return;
   // the count names how many airlines the route block found, so redraw it once both are in
   if (!countEl.hidden) renderCount(f);
 }
@@ -306,15 +321,21 @@ function preferPhotos(rows, sortKey) {
   return keyed.sort((a, b) => a.group - b.group || a.bare - b.bare || a.i - b.i).map(({ r }) => r);
 }
 
+/** One batch of cards: our own reports until they run out, then reviews from other sites. */
 async function loadPage(f = filters()) {
-  if (loading) return;
-  loading = true;
+  const id = loadId;
   moreBtn.disabled = true;
   notify(msg, "");
 
+  if (ownDone) {
+    showWeb(PAGE_SIZE);
+    moreBtn.disabled = false;
+    return;
+  }
+
   const from = page * PAGE_SIZE;
-  const { data, error, count } = await buildQuery(f, from, from + PAGE_SIZE - 1);
-  loading = false;
+  const [{ data, error, count }, web] = await Promise.all([buildQuery(f, from, from + PAGE_SIZE - 1), loadOffsite()]);
+  if (id !== loadId) return;
   moreBtn.disabled = false;
   if (error) {
     // the diet filter needs migration 007; say so instead of a raw database error
@@ -323,11 +344,12 @@ async function loadPage(f = filters()) {
   }
 
   const rows = preferPhotos(exactFlight(data || [], f), f.sort);
-  if (page === 0) { total = f.flight ? rows.length : (count ?? rows.length); firstPage = rows; renderFeatured(); }
+  if (page === 0) { webRows = filterOffsite(web, f); total = (f.flight ? rows.length : (count ?? rows.length)) + webRows.length; firstPage = rows; renderFeatured(); }
   list.insertAdjacentHTML("beforeend", rows.map((r) => reviewCard(r)).join(""));
-  clampReviews(list);
   page += 1;
-  moreBtn.hidden = (data || []).length < PAGE_SIZE;
+  ownDone = (data || []).length < PAGE_SIZE || from + PAGE_SIZE >= count;
+  if (ownDone) showWeb(PAGE_SIZE - rows.length);       // fill up the batch
+  else { clampReviews(list); moreBtn.hidden = false; }
   renderCount(f);
 
   if (!list.children.length) {
@@ -336,12 +358,21 @@ async function loadPage(f = filters()) {
   }
 }
 
+/** The next reviews from other sites, at the end of the list. */
+function showWeb(n) {
+  list.insertAdjacentHTML("beforeend", webRows.slice(webShown, webShown + n).map((r) => offsiteCard(r)).join(""));
+  webShown = Math.min(webShown + n, webRows.length);
+  moreBtn.hidden = webShown >= webRows.length;
+  clampReviews(list);
+}
+
 function renderCount(f) {
+  const airlines = new Set([...aggregate(routeRows).map((a) => a.name), ...webRows.map((r) => r.airline)]).size;
   const bits = [];
   const label = routeLabel(f);
   if (label) bits.push(`on ${esc(label)}`);
   bits.push(f.flight ? esc(f.flight.display) : "any flight");
-  bits.push(f.airline ? esc(f.airline) : `${aggregate(routeRows).length || "all"} airline${aggregate(routeRows).length === 1 ? "" : "s"}`);
+  bits.push(f.airline ? esc(f.airline) : `${airlines || "all"} airline${airlines === 1 ? "" : "s"}`);
   bits.push(f.hechsher ? esc(f.hechsher) : "any hechsher");
   if (f.cabin) bits.push(esc(f.cabin.toLowerCase()));
   if (f.diets.length) bits.push(esc(f.diets.map((key) => DIETS.find((d) => d.key === key)?.label || key).join(" or ").toLowerCase()));

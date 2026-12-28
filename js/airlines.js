@@ -1,7 +1,8 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, notify, stars, esc, airlineLogo, loadAirlines, $
-} from "./app.js?v=2026-12-27b";
-import { EXPERIENCE_SCORES } from "./options.js?v=2026-12-27b";
+} from "./app.js?v=2026-12-28";
+import { EXPERIENCE_SCORES } from "./options.js?v=2026-12-28";
+import { loadOffsite } from "./offsite.js?v=2026-12-28";
 
 // The meal score plus the two optional experience scores, in table order.
 const COLUMNS = [
@@ -16,12 +17,12 @@ let airlines = [];
 renderHeader("airlines.html");
 
 $("#airline-head").innerHTML =
-  `<th>Airline</th><th>Ratings</th>` +
+  `<th>Airline</th><th>Reports</th>` +
   COLUMNS.map((c) => `<th title="${esc(c.label)}">${esc(c.short)}</th>`).join("");
 
 $("#sort-by").innerHTML = COLUMNS
   .map((c) => `<option value="${c.key}">${esc(c.label)} score</option>`)
-  .join("") + `<option value="count">Number of ratings</option><option value="name">Name</option>`;
+  .join("") + `<option value="count">Number of reports</option><option value="name">Name</option>`;
 
 if (!isConfigured) {
   renderSetupWarning();
@@ -31,11 +32,12 @@ if (!isConfigured) {
 }
 
 async function load() {
-  const [known, { data, error }] = await Promise.all([
+  const [known, { data, error }, offsite] = await Promise.all([
     loadAirlines(),
     supabase.from("reviews_public")
       .select(`airline, airline_iata, rating, ${EXPERIENCE_SCORES.map((s) => s.key).join(", ")}`)
-      .limit(5000)
+      .limit(5000),
+    loadOffsite()
   ]);
   if (error) return notify(msg, `Could not load airlines: ${error.message}`, "error");
 
@@ -59,7 +61,9 @@ async function load() {
   }
 
   airlines = [...new Set([...byKey.values(), ...byName.values()])].map((entry) => ({
-    iata: entry.iata, name: entry.name, logo: entry.logo, count: entry.count,
+    iata: entry.iata, name: entry.name, logo: entry.logo,
+    // reports from other sites have no scores, so each average says how many it is from
+    count: entry.count + offsite.filter((r) => (r.airline_iata ? r.airline_iata === entry.iata : r.airline === entry.name)).length,
     averages: Object.fromEntries(COLUMNS.map(({ key }) => [
       key,
       entry.counts[key] ? { avg: entry.totals[key] / entry.counts[key], n: entry.counts[key] } : null
@@ -88,7 +92,7 @@ function draw() {
     ? rows.map((a) => `<tr class="${a.count ? "" : "unrated"}">
         <td data-label="" class="airline-cell">
           <a href="index.html?airline=${encodeURIComponent(a.name)}">${airlineLogo(a.iata, a.name, a.logo)}<span>${esc(a.name)}${a.iata ? `<small>${esc(a.iata)}</small>` : ""}</span></a></td>
-        <td data-label="Ratings">${a.count || `<span class="no-data">No reports yet</span>`}</td>
+        <td data-label="Reports">${a.count || `<span class="no-data">No reports yet</span>`}</td>
         ${COLUMNS.map(({ key, short }) => {
           const score = a.averages[key];
           return `<td class="score-cell" data-label="${esc(short)}">${score
@@ -96,7 +100,7 @@ function draw() {
             : `<span class="no-data">—</span>`}</td>`;
         }).join("")}
       </tr>`).join("")
-    : `<tr><td colspan="${COLUMNS.length + 2}" class="empty">No airlines with that many ratings yet.</td></tr>`;
+    : `<tr><td colspan="${COLUMNS.length + 2}" class="empty">No airlines with that many reports yet.</td></tr>`;
 }
 
 $("#airline-controls").addEventListener("input", draw);

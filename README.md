@@ -23,7 +23,9 @@ js/app.js       Supabase client, auth, shared rendering
 js/browse.js  js/airlines.js  js/submit.js  js/mine.js  js/admin.js  js/review.js
 js/options.js   airline / hechsher / meal lists, and the experience-score wording
 js/airports.js  airport autocomplete
+js/offsite.js   reviews from other sites (see below)
 data/airports.json   the airports the site accepts (built by tools/build_airports.py)
+data/offsite.json    reviews from other sites, summarized and linked
 supabase/schema.sql       tables, row-level security, storage bucket
 supabase/migrations/      changes to apply to an already-deployed database
 ```
@@ -143,6 +145,27 @@ Both write-ups are searchable from the browse page.
 The exact wording of these scores, including each point on the 1–5 scale, lives in
 `EXPERIENCE_SCORES` in [`js/options.js`](js/options.js) — change it there and the form, the
 review cards and the airline table all follow.
+
+## Reviews from other sites
+
+While the site has few reports of its own, the lists also carry reviews published on blogs and
+forums, summarized in our own words with at most one short exact quote. They are kept in
+`data/offsite.json`, not in the reviews table. On the home page they look like any other report,
+signed with the site they came from, and always come after our own whatever the sort. Opening one
+(`review.html?web=<id>`) credits and links to the original in its byline. They have no
+score and never count in an average; the airlines page includes them in an airline's number of reports.
+
+**To turn them all on or off**, use the switch at the top of the Admin page. It is saved in
+`site_settings` under `offsite` and applies on each visitor's next page load.
+
+To add one, copy an entry in that file and give it the next unused `id` (it is the
+review's address, so never change or reuse one). `airline`, `airline_iata`, `summary` and `source`
+(`site`, `author`, `url`) are required and an entry without an `https` source link is not shown;
+leave out anything the source does not say. Airports are "City (IATA)" as in `data/airports.json`,
+`cabin` and `hechsher` use the wording in `js/options.js`, and `date` ("2024", "2024-03" or
+"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. Do not copy photos or whole
+reviews: those belong to whoever wrote them. If an author asks for theirs to come down, delete
+its line.
 
 ## Bylines and anonymity
 

@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0d6b63">
 <script>try{var d=JSON.parse(localStorage.getItem("kt-design"));if(d){var h=document.documentElement;h.dataset.skin=d.skin;h.dataset.reports=d.reports;h.dataset.airlines=d.airlines;h.dataset.preset=d.preset;if(d.fonts){var l=document.createElement("link");l.rel="stylesheet";l.href=d.fonts;l.dataset.skinFonts=d.skin;document.head.appendChild(l)}}}catch(e){}</script>
-<link rel="stylesheet" href="css/styles.css?v=2026-12-27b">
-<link rel="stylesheet" href="css/skins.css?v=2026-12-27b">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-28">
+<link rel="stylesheet" href="css/skins.css?v=2026-12-28">
 </head>
 <body>
 <header class="site-header" id="site-header"></header>
@@ -31,6 +31,11 @@
       </div>
 
       <section id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews">
+        <label class="card setting-switch">
+          <input type="checkbox" role="switch" id="offsite-switch" disabled>
+          <span><b>Show reviews from around the web</b>
+            <span class="hint" id="offsite-state">Checking…</span></span>
+        </label>
         <form class="filters" id="admin-filters" style="grid-template-columns:2fr 1fr auto">
           <div>
             <label for="a-q">Search ratings</label>
@@ -80,6 +85,6 @@
     <p class="powered">Powered by <a href="https://totalis.one/?utm_src=ksml" target="_blank" rel="noopener">TOTALIS</a></p>
   </div>
 </footer>
-<script type="module" src="js/admin.js?v=2026-12-27b"></script>
+<script type="module" src="js/admin.js?v=2026-12-28"></script>
 </body>
 </html>

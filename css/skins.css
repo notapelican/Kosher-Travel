@@ -340,3 +340,10 @@ html:not([data-skin="cabin"]) .tray-table { display: contents; }
 table.airlines .airline-cell a { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; }
 table.airlines .airline-cell small { display: block; font: 500 11px var(--font-mono); color: var(--muted); letter-spacing: .06em; }
 table.airlines tr.unrated td { color: var(--muted); }
+
+/* Reviews from other sites: a regular card without a score. */
+.review.offsite blockquote { margin: var(--sp-3) 0 0; padding-left: var(--sp-3); border-left: 3px solid var(--border-strong);
+  color: var(--ink-2); font-style: italic; }
+.setting-switch { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-3) var(--sp-4); cursor: pointer; }
+.setting-switch input { flex: none; width: 22px; height: 22px; margin: 0; }
+.setting-switch .hint { display: block; font-weight: 400; }

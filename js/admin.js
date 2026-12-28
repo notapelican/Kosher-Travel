@@ -1,7 +1,8 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, formatDate, esc, PHOTO_BUCKET, PRESETS, currentDesign, designReady, saveDesign, reportPhotoPaths, $
-} from "./app.js?v=2026-12-27b";
+} from "./app.js?v=2026-12-28";
+import { offsiteEnabled, saveOffsiteEnabled } from "./offsite.js?v=2026-12-28";
 
 const msg = $("#admin-msg");
 const list = $("#reviews");
@@ -23,6 +24,7 @@ async function init() {
   $("#admin-body").hidden = false;
   wireTabs();
   designReady.then(renderDesignOptions);
+  loadOffsiteSwitch();
   // users first, so anonymous reviews can be attributed on the ratings tab
   await loadUsers();
   await loadReviews();
@@ -40,6 +42,36 @@ function wireTabs() {
     });
   }
 }
+
+/* ------------------------------------------------------ reviews from other sites */
+
+const offsiteSwitch = $("#offsite-switch");
+
+function drawOffsiteSwitch(on) {
+  offsiteSwitch.checked = on;
+  offsiteSwitch.disabled = false;
+  $("#offsite-state").textContent = on
+    ? "On. They are listed after the site's own reports."
+    : "Off. Visitors see only reports posted here.";
+}
+
+async function loadOffsiteSwitch() {
+  try { drawOffsiteSwitch(await offsiteEnabled()); }
+  catch (e) { $("#offsite-state").textContent = `Could not read this setting: ${e.message}`; }
+}
+
+offsiteSwitch.addEventListener("change", async () => {
+  const on = offsiteSwitch.checked;
+  offsiteSwitch.disabled = true;
+  try {
+    await saveOffsiteEnabled(on);
+    drawOffsiteSwitch(on);
+    notify(msg, `Reviews from around the web are ${on ? "on" : "off"}. Visitors see the change on their next page load.`, "ok");
+  } catch (e) {
+    drawOffsiteSwitch(!on);
+    notify(msg, `Could not save: ${e.message}`, "error");
+  }
+});
 
 /* ---------------------------------------------------------------------- design */
 
