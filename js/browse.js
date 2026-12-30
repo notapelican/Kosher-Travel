@@ -2,10 +2,10 @@ import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, fillSelect, emptyState, airlineLogo, loadAirlines, lookupFlight, parseFlightNumber,
   currentDesign, photoUrl, reviewHref, formatDate, timeAgo, stars, esc, LOGO, $, $$
-} from "./app.js?v=2026-12-28";
-import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-28";
-import { airportPicker } from "./airports.js?v=2026-12-28";
-import { loadOffsite, filterOffsite, offsiteCard } from "./offsite.js?v=2026-12-28";
+} from "./app.js?v=2026-12-28b";
+import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-28b";
+import { airportPicker } from "./airports.js?v=2026-12-28b";
+import { loadOffsite, filterOffsite, sortOffsite, offsiteCard } from "./offsite.js?v=2026-12-28b";
 
 const PAGE_SIZE = 18;
 
@@ -344,7 +344,7 @@ async function loadPage(f = filters()) {
   }
 
   const rows = preferPhotos(exactFlight(data || [], f), f.sort);
-  if (page === 0) { webRows = filterOffsite(web, f); total = (f.flight ? rows.length : (count ?? rows.length)) + webRows.length; firstPage = rows; renderFeatured(); }
+  if (page === 0) { webRows = sortOffsite(filterOffsite(web, f), f.sort); total = (f.flight ? rows.length : (count ?? rows.length)) + webRows.length; firstPage = rows; renderFeatured(); }
   list.insertAdjacentHTML("beforeend", rows.map((r) => reviewCard(r)).join(""));
   page += 1;
   ownDone = (data || []).length < PAGE_SIZE || from + PAGE_SIZE >= count;

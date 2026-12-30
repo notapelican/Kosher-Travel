@@ -152,8 +152,8 @@ While the site has few reports of its own, the lists also carry reviews publishe
 forums, summarized in our own words with at most one short exact quote. They are kept in
 `data/offsite.json`, not in the reviews table. On the home page they look like any other report,
 signed with the site they came from, and always come after our own whatever the sort. Opening one
-(`review.html?web=<id>`) credits and links to the original in its byline. They have no
-score and never count in an average; the airlines page includes them in an airline's number of reports.
+(`review.html?web=<id>`) credits and links to the original in its byline. They never
+count in an average; the airlines page includes them in an airline's number of reports.
 
 **To turn them all on or off**, use the switch at the top of the Admin page. It is saved in
 `site_settings` under `offsite` and applies on each visitor's next page load.
@@ -163,7 +163,11 @@ review's address, so never change or reuse one). `airline`, `airline_iata`, `sum
 (`site`, `author`, `url`) are required and an entry without an `https` source link is not shown;
 leave out anything the source does not say. Airports are "City (IATA)" as in `data/airports.json`,
 `cabin` and `hechsher` use the wording in `js/options.js`, and `date` ("2024", "2024-03" or
-"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. Do not copy photos or whole
+"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. `rating` is stars out of 5, never below 1.
+Set `rating_from` to `"source"` when it is the writer's own score converted, or `"estimate"` when it
+is our reading of the text: 5 outstanding, 4 very good, 3 decent, 2 disappointing, 1 inedible. The
+page marks an estimate with ≈ and says so. Leave both out when no kosher meal was judged, for
+example because it never arrived. Do not copy photos or whole
 reviews: those belong to whoever wrote them. If an author asks for theirs to come down, delete
 its line.
 

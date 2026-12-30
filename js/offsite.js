@@ -4,12 +4,17 @@
 // like any other report, signed with where they came from, and always come
 // after the site's own. Opening one (review.html?web=<id>) names the source and
 // links to it in the byline; keep that line, it is the credit to whoever wrote
-// the original. They never touch the reviews table and carry no score, so no
-// average on the site is based on them.
+// the original. They never touch the reviews table, and no average on
+// the site is based on them.
+//
+// `rating` is out of 5. rating_from says where it comes from: "source" is the
+// reviewer's own score converted, "estimate" is our reading of the text. An
+// estimate is marked ≈ and explained on the review's page, so nobody takes it
+// for a score the writer gave. No rating means no kosher meal was judged.
 //
 // An admin turns them all on or off from the Admin page; the choice is in
 // site_settings under "offsite".
-import { supabase, esc, airlineLogo, formatDate, parseFlightNumber } from "./app.js?v=2026-12-28";
+import { supabase, esc, stars, airlineLogo, formatDate, parseFlightNumber } from "./app.js?v=2026-12-28b";
 
 const SETTING = "offsite";
 
@@ -63,6 +68,13 @@ export function filterOffsite(rows, f) {
   });
 }
 
+/** Best or worst first on the meal score sorts, unrated last; otherwise newest first, as loaded. */
+export function sortOffsite(rows, sort) {
+  if (sort !== "best" && sort !== "worst") return rows;
+  const dir = sort === "best" ? -1 : 1;
+  return [...rows].sort((a, b) => (a.rating == null) - (b.rating == null) || dir * ((a.rating ?? 0) - (b.rating ?? 0)));
+}
+
 /** "2019", "2019-04" or "2019-04-12", shown only as precisely as it is known. */
 function sourceDate(value) {
   if (!value) return "";
@@ -71,7 +83,7 @@ function sourceDate(value) {
   return formatDate(value);
 }
 
-/** The same card as reviewCard() in app.js, without a score; full is for the review's own page. */
+/** The same card as reviewCard() in app.js; full is for the review's own page. */
 export function offsiteCard(r, { full = false } = {}) {
   const href = esc(offsiteHref(r));
   const title = esc([r.airline, r.flight_number].filter(Boolean).join(" "));
@@ -84,6 +96,9 @@ export function offsiteCard(r, { full = false } = {}) {
   ].join("");
   const { site, author, url } = r.source;
   const named = author && author !== site && !["Reader comment", "Contributor"].includes(author);
+  const estimate = r.rating_from === "estimate";
+  const badge = r.rating == null ? "" : `<div class="score-badge">${stars(r.rating, { fractional: true })}
+        <div class="num">${estimate ? "≈" : ""}${esc(r.rating)}<small>/5 meal</small></div></div>`;
   const date = r.date ? esc(sourceDate(r.date)) : "";
   return `
     <article class="review offsite${full ? " full" : ""}"${full ? "" : ` data-href="${href}"`}>
@@ -93,6 +108,7 @@ export function offsiteCard(r, { full = false } = {}) {
             full ? title : `<a class="review-link" href="${href}">${title}</a>`}</h3></div>
           ${route ? `<div class="route">${esc(route)}</div>` : ""}
         </div>
+        ${badge}
       </div>
       ${tags ? `<div class="meta">${tags}</div>` : ""}
       <div class="review-body">
@@ -102,6 +118,7 @@ export function offsiteCard(r, { full = false } = {}) {
       ${full ? "" : `<a class="review-more" href="${href}">More</a>`}
       <div class="byline">${full
         ? `Summarized from ${named ? `<b>${esc(author)}</b>, ` : ""}<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${esc(site)}</a>`
-        : `<b>${esc(site)}</b>`}${date ? ` · ${date}` : ""}</div>
+        : `<b>${esc(site)}</b>`}${date ? ` · ${date}` : ""}${
+        full && r.rating != null ? ` · ${estimate ? "Stars are our estimate from the review" : "Stars converted from the reviewer’s score out of 10"}` : ""}</div>
     </article>`;
 }
