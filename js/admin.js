@@ -1,8 +1,8 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, formatDate, esc, PHOTO_BUCKET, PRESETS, currentDesign, designReady, saveDesign, reportPhotoPaths, $
-} from "./app.js?v=2026-12-28";
-import { offsiteEnabled, saveOffsiteEnabled } from "./offsite.js?v=2026-12-28";
+} from "./app.js?v=2026-12-30";
+import { offsiteEnabled, saveOffsiteEnabled } from "./offsite.js?v=2026-12-30";
 
 const msg = $("#admin-msg");
 const list = $("#reviews");

@@ -1,9 +1,9 @@
 import {
   supabase, isConfigured, renderHeader, renderSetupWarning, openAuthDialog, notify, fillDatalist,
   fillSelect, photoUrl, PHOTO_BUCKET, stars, loadAirlines, lookupFlight, parseFlightNumber, reportMeals, $, $$, esc
-} from "./app.js?v=2026-12-28";
-import { AIRLINES, HECHSHERIM, CATERERS, DIETS, dietIcon, MEAL_TYPES, CABIN_CLASSES, EXPERIENCE_SCORES } from "./options.js?v=2026-12-28";
-import { airportPicker } from "./airports.js?v=2026-12-28";
+} from "./app.js?v=2026-12-30";
+import { AIRLINES, HECHSHERIM, CATERERS, DIETS, dietIcon, MEAL_TYPES, CABIN_CLASSES, EXPERIENCE_SCORES } from "./options.js?v=2026-12-30";
+import { airportPicker } from "./airports.js?v=2026-12-30";
 
 const form = $("#review-form");
 const gate = $("#signin-gate");

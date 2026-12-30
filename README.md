@@ -163,7 +163,8 @@ review's address, so never change or reuse one). `airline`, `airline_iata`, `sum
 (`site`, `author`, `url`) are required and an entry without an `https` source link is not shown;
 leave out anything the source does not say. Airports are "City (IATA)" as in `data/airports.json`,
 `cabin` and `hechsher` use the wording in `js/options.js`, and `date` ("2024", "2024-03" or
-"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. Do not copy photos or whole
+"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. The byline shows both, so
+every review needs a date: leave out any you cannot date. Do not copy photos or whole
 reviews: those belong to whoever wrote them. If an author asks for theirs to come down, delete
 its line.
 

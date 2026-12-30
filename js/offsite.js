@@ -9,7 +9,7 @@
 //
 // An admin turns them all on or off from the Admin page; the choice is in
 // site_settings under "offsite".
-import { supabase, esc, airlineLogo, formatDate, parseFlightNumber } from "./app.js?v=2026-12-28";
+import { supabase, esc, airlineLogo, formatDate, parseFlightNumber } from "./app.js?v=2026-12-30";
 
 const SETTING = "offsite";
 
@@ -84,7 +84,8 @@ export function offsiteCard(r, { full = false } = {}) {
   ].join("");
   const { site, author, url } = r.source;
   const named = author && author !== site && !["Reader comment", "Contributor"].includes(author);
-  const date = r.date ? esc(sourceDate(r.date)) : "";
+  const when = { flown: "Flown", posted: "Posted" }[r.date_kind];   // old reviews need to look old
+  const date = r.date ? esc([when, sourceDate(r.date)].filter(Boolean).join(" ")) : "";
   return `
     <article class="review offsite${full ? " full" : ""}"${full ? "" : ` data-href="${href}"`}>
       <div class="review-top">
