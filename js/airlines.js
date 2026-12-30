@@ -62,7 +62,7 @@ async function load() {
 
   airlines = [...new Set([...byKey.values(), ...byName.values()])].map((entry) => ({
     iata: entry.iata, name: entry.name, logo: entry.logo,
-    // reports from other sites have no scores, so each average says how many it is from
+    // reports from other sites are counted here but not in the averages, which say how many they are from
     count: entry.count + offsite.filter((r) => (r.airline_iata ? r.airline_iata === entry.iata : r.airline === entry.name)).length,
     averages: Object.fromEntries(COLUMNS.map(({ key }) => [
       key,
