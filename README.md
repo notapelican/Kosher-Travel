@@ -163,7 +163,8 @@ review's address, so never change or reuse one). `airline`, `airline_iata`, `sum
 (`site`, `author`, `url`) are required and an entry without an `https` source link is not shown;
 leave out anything the source does not say. Airports are "City (IATA)" as in `data/airports.json`,
 `cabin` and `hechsher` use the wording in `js/options.js`, and `date` ("2024", "2024-03" or
-"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. `rating` is stars out of 5, never below 1.
+"2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. The byline shows both, so
+every review needs a date: leave out any you cannot date. `rating` is stars out of 5, never below 1.
 Set `rating_from` to `"source"` when it is the writer's own score converted, or `"estimate"` when it
 is our reading of the text: 5 outstanding, 4 very good, 3 decent, 2 disappointing, 1 inedible. The
 page marks an estimate with ≈ and says so. Leave both out when no kosher meal was judged, for

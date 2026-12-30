@@ -2,10 +2,10 @@ import {
   supabase, isConfigured, renderHeader, renderSetupWarning, reviewCard, enableReviewLinks, clampReviews,
   notify, fillSelect, emptyState, airlineLogo, loadAirlines, lookupFlight, parseFlightNumber,
   currentDesign, photoUrl, reviewHref, formatDate, timeAgo, stars, esc, LOGO, $, $$
-} from "./app.js?v=2026-12-28b";
-import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-28b";
-import { airportPicker } from "./airports.js?v=2026-12-28b";
-import { loadOffsite, filterOffsite, sortOffsite, offsiteCard } from "./offsite.js?v=2026-12-28b";
+} from "./app.js?v=2026-12-30";
+import { EXPERIENCE_SCORES, DIETS, CABIN_CLASSES, dietIcon } from "./options.js?v=2026-12-30";
+import { airportPicker } from "./airports.js?v=2026-12-30";
+import { loadOffsite, filterOffsite, sortOffsite, offsiteCard } from "./offsite.js?v=2026-12-30";
 
 const PAGE_SIZE = 18;
 
