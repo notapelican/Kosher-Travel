@@ -166,9 +166,10 @@ leave out anything the source does not say. Airports are "City (IATA)" as in `da
 "2024-03-08") is marked `"flown"` or `"posted"` in `date_kind`. The byline shows both, so
 every review needs a date: leave out any you cannot date. `rating` is stars out of 5, never below 1.
 Set `rating_from` to `"source"` when it is the writer's own score converted, or `"estimate"` when it
-is our reading of the text, in half stars: 4.5 a rave that backs it up, 4 strong praise with
-something specific, 3.5 good, or praised without detail, 3 decent, 2.5 let down, 2 disappointing,
-1 inedible. An estimate never gets 5; only a writer's own score can. The
+is our reading of the text, in half stars. Grade it as plane food, not against a restaurant on the
+ground: 5 restaurant level on a plane (the writer calls it outstanding or the best they have had in
+the air, and says why), 4 strong praise, 3.5 good, or praised without detail, 3 decent, 2.5 let
+down, 2 disappointing, 1 inedible. The
 page marks an estimate with ≈ and says so. Leave both out when no kosher meal was judged, for
 example because it never arrived. Do not copy photos or whole
 reviews: those belong to whoever wrote them. If an author asks for theirs to come down, delete
